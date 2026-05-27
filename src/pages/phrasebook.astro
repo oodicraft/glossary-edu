@@ -1,0 +1,59 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { lessons } from "../data/lesson-plan";
+import { progressStorageKey } from "../data/progress";
+---
+
+<BaseLayout title="Phrasebook | Agent English" currentPath="phrasebook">
+  <main>
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Review</p>
+        <h1>Phrasebook</h1>
+        <p class="lede">你写过的英文 agent 指令，会和推荐答案一起保存在这里。</p>
+      </div>
+      <div class="progress-pill" id="phrase-progress">0 saved answers</div>
+    </section>
+
+    <section class="phrase-list">
+      {
+        lessons.map((lesson, index) => (
+          <article class="phrase-card" data-phrase-card data-slug={lesson.slug}>
+            <p class="eyebrow">Lesson {index + 1}</p>
+            <h2>{lesson.term}</h2>
+            <p>{lesson.practiceIntentZh}</p>
+            <div class="answer" data-answer-slot>
+              <span class="empty-answer">No answer saved yet.</span>
+            </div>
+            <p><strong>Recommended:</strong> {lesson.recommendedCommand}</p>
+            <ul class="check-list">
+              {lesson.selfChecks.map((check) => <li>{check}</li>)}
+            </ul>
+          </article>
+        ))
+      }
+    </section>
+  </main>
+
+  <script define:vars={{ progressStorageKey }}>
+    const raw = window.localStorage.getItem(progressStorageKey);
+    const progress = raw
+      ? JSON.parse(raw)
+      : { completedLessons: [], answers: {} };
+    const answers = progress.answers ?? {};
+    let savedCount = 0;
+
+    document.querySelectorAll("[data-phrase-card]").forEach((card) => {
+      const answer = answers[card.dataset.slug];
+      const slot = card.querySelector("[data-answer-slot]");
+
+      if (answer) {
+        savedCount += 1;
+        slot.textContent = answer;
+      }
+    });
+
+    document.querySelector("#phrase-progress").textContent =
+      `${savedCount} saved answers`;
+  </script>
+</BaseLayout>

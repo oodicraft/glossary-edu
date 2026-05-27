@@ -1,0 +1,48 @@
+---
+import "../styles/global.css";
+
+type Props = {
+  title: string;
+  currentPath?: "path" | "phrasebook" | "glossary";
+};
+
+const { title, currentPath } = Astro.props;
+const nav = [
+  { href: "/", label: "Path", key: "path" },
+  { href: "/phrasebook", label: "Phrasebook", key: "phrasebook" },
+  { href: "/glossary", label: "Glossary", key: "glossary" },
+];
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+  </head>
+  <body>
+    <div class="site-shell">
+      <header class="topbar">
+        <a class="brand" href="/">
+          <span class="brand-mark">AI</span>
+          <span>Agent English</span>
+        </a>
+        <nav class="nav" aria-label="Primary navigation">
+          {
+            nav.map((item) => (
+              <a
+                href={item.href}
+                aria-current={currentPath === item.key ? "page" : undefined}
+              >
+                {item.label}
+              </a>
+            ))
+          }
+        </nav>
+      </header>
+      <slot />
+    </div>
+  </body>
+</html>

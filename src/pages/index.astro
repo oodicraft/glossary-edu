@@ -1,0 +1,85 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { lessons, lessonUnits } from "../data/lesson-plan";
+import { progressStorageKey } from "../data/progress";
+
+const lessonsByUnit = lessonUnits.map((unit) => ({
+  unit,
+  lessons: lessons.filter((lesson) => lesson.unit === unit.id),
+}));
+---
+
+<BaseLayout title="Agent English" currentPath="path">
+  <main>
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Vibe coding education MVP</p>
+        <h1>学会用英文准确指挥 AI coding agent。</h1>
+        <p class="lede">
+          Learn the concepts and commands for directing AI coding agents.
+        </p>
+      </div>
+      <div class="progress-pill" id="progress-pill">
+        Completed 0 / {lessons.length} lessons
+      </div>
+    </section>
+
+    <section class="actions" style="margin-bottom: 34px;">
+      <a class="button" id="continue-link" href={`/lesson/${lessons[0].slug}`}>
+        Start
+      </a>
+      <a class="button secondary" href="/phrasebook">Phrasebook</a>
+    </section>
+
+    {
+      lessonsByUnit.map(({ unit, lessons: unitLessons }) => (
+        <section class="unit">
+          <div class="unit-heading">
+            <h2>{unit.titleZh}</h2>
+            <span>{unit.titleEn}</span>
+          </div>
+          <div class="path">
+            {unitLessons.map((lesson) => {
+              const index = lessons.findIndex((item) => item.slug === lesson.slug) + 1;
+              return (
+                <a
+                  class="lesson-node"
+                  data-lesson-node
+                  data-slug={lesson.slug}
+                  href={`/lesson/${lesson.slug}`}
+                >
+                  <span class="node-index">{index}</span>
+                  <h3>{lesson.term}</h3>
+                  <p>{lesson.plainEnglish}</p>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+      ))
+    }
+  </main>
+
+  <script define:vars={{ lessons, progressStorageKey }}>
+    const raw = window.localStorage.getItem(progressStorageKey);
+    const progress = raw
+      ? JSON.parse(raw)
+      : { completedLessons: [], answers: {} };
+    const completed = new Set(progress.completedLessons ?? []);
+    const nextLesson =
+      lessons.find((lesson) => !completed.has(lesson.slug)) ?? lessons[0];
+
+    document.querySelector("#progress-pill").textContent =
+      `Completed ${completed.size} / ${lessons.length} lessons`;
+
+    const continueLink = document.querySelector("#continue-link");
+    continueLink.href = `/lesson/${nextLesson.slug}`;
+    continueLink.textContent = completed.size > 0 ? "Continue" : "Start";
+
+    document.querySelectorAll("[data-lesson-node]").forEach((node) => {
+      const slug = node.dataset.slug;
+      node.classList.toggle("completed", completed.has(slug));
+      node.classList.toggle("current", slug === nextLesson.slug);
+    });
+  </script>
+</BaseLayout>

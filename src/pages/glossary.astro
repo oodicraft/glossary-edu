@@ -1,0 +1,80 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { glossaryEntries } from "../data/glossary";
+---
+
+<BaseLayout title="Glossary | Agent English" currentPath="glossary">
+  <main>
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Reference</p>
+        <h1>Glossary</h1>
+        <p class="lede">原始词典内容保留为 reference，点击词条在侧栏查看。</p>
+      </div>
+      <div class="progress-pill">{glossaryEntries.length} terms</div>
+    </section>
+
+    <section class="glossary-layout">
+      <div class="term-wall">
+        {
+          glossaryEntries.map((entry) => (
+            <button class="term-card" type="button" data-term={entry.slug}>
+              <strong>{entry.term}</strong>
+              <span>{entry.description}</span>
+            </button>
+          ))
+        }
+      </div>
+
+      <aside class="glossary-panel">
+        <button class="button secondary" id="close-panel" type="button" style="float: right;">
+          Close
+        </button>
+        <p class="eyebrow" id="panel-label">Selected term</p>
+        <h2 id="panel-title">{glossaryEntries[0].term}</h2>
+        <div
+          class="glossary-content"
+          id="panel-content"
+          set:html={glossaryEntries[0].html}
+        />
+      </aside>
+    </section>
+  </main>
+
+  <script define:vars={{ glossaryEntries }}>
+    const entries = new Map(glossaryEntries.map((entry) => [entry.slug, entry]));
+    const panel = document.querySelector(".glossary-panel");
+    const title = document.querySelector("#panel-title");
+    const content = document.querySelector("#panel-content");
+    const closePanel = document.querySelector("#close-panel");
+    const cards = Array.from(document.querySelectorAll("[data-term]"));
+
+    function openTerm(slug, shouldUpdateUrl = true) {
+      const entry = entries.get(slug) ?? glossaryEntries[0];
+      title.textContent = entry.term;
+      content.innerHTML = entry.html;
+
+      cards.forEach((card) => {
+        card.classList.toggle("active", card.dataset.term === entry.slug);
+      });
+      panel.classList.add("open");
+
+      if (shouldUpdateUrl) {
+        const url = new URL(window.location.href);
+        url.searchParams.set("term", entry.slug);
+        window.history.replaceState({}, "", url);
+      }
+    }
+
+    cards.forEach((card) => {
+      card.addEventListener("click", () => openTerm(card.dataset.term));
+    });
+
+    const initialTerm = new URL(window.location.href).searchParams.get("term");
+    openTerm(initialTerm ?? glossaryEntries[0].slug, false);
+    if (!initialTerm) {
+      panel.classList.remove("open");
+    }
+    closePanel.addEventListener("click", () => panel.classList.remove("open"));
+  </script>
+</BaseLayout>

@@ -1,0 +1,122 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { lessons } from "../../data/lesson-plan";
+import { progressStorageKey } from "../../data/progress";
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return lessons.map((lesson) => ({
+    params: { slug: lesson.slug },
+    props: { lesson },
+  }));
+}
+
+const { lesson } = Astro.props;
+const currentIndex = lessons.findIndex((item) => item.slug === lesson.slug);
+const nextLesson = lessons[currentIndex + 1];
+const continueHref = nextLesson ? `/lesson/${nextLesson.slug}` : "/phrasebook";
+---
+
+<BaseLayout title={`${lesson.term} | Agent English`} currentPath="path">
+  <main>
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Lesson {currentIndex + 1} / {lessons.length}</p>
+        <p class="lede lesson-description">{lesson.plainEnglish}</p>
+      </div>
+      <h1 class="progress-pill lesson-label">{lesson.sourceTerm}</h1>
+    </section>
+
+    <section class="lesson-grid">
+      <article class="lesson-panel">
+        <section class="lesson-section">
+          <h2>Concept</h2>
+          <p class="lesson-copy">{lesson.zhExplanation}</p>
+        </section>
+
+        <section class="lesson-section">
+          <h2>English handle</h2>
+          <p>
+            <span class="english-line">{lesson.plainEnglish}</span>
+          </p>
+        </section>
+
+        <section class="lesson-section">
+          <h2>Try saying it</h2>
+          <p class="lesson-copy prompt-copy">{lesson.practiceIntentZh}</p>
+          <textarea
+            id="answer"
+            data-answer
+            placeholder="Write one English command for the agent..."
+          ></textarea>
+        </section>
+
+        <section class="lesson-section">
+          <h2>Compare</h2>
+          <p><strong>{lesson.recommendedCommand}</strong></p>
+          <ul class="check-list">
+            {lesson.selfChecks.map((check) => <li>{check}</li>)}
+          </ul>
+        </section>
+      </article>
+
+      <aside class="side-stack">
+        <span class="draft-badge">{lesson.contentStatus}</span>
+        <p class="status-note" id="save-status">
+          Your answer is saved locally when you complete the lesson.
+        </p>
+        <div class="actions">
+          <button class="button" id="complete-button" type="button">
+            Complete
+          </button>
+          <a class="button secondary" href="/">Back to Path</a>
+          <a class="button secondary" id="continue-button" href={continueHref} hidden>
+            Continue
+          </a>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script define:vars={{ lesson, progressStorageKey }}>
+    const raw = window.localStorage.getItem(progressStorageKey);
+    const progress = raw
+      ? JSON.parse(raw)
+      : { completedLessons: [], answers: {} };
+    const answer = document.querySelector("[data-answer]");
+    const completeButton = document.querySelector("#complete-button");
+    const continueButton = document.querySelector("#continue-button");
+    const saveStatus = document.querySelector("#save-status");
+
+    answer.value = progress.answers?.[lesson.slug] ?? "";
+
+    completeButton.addEventListener("click", () => {
+      const nextProgress = {
+        completedLessons: Array.from(
+          new Set([...(progress.completedLessons ?? []), lesson.slug]),
+        ),
+        answers: {
+          ...(progress.answers ?? {}),
+        },
+      };
+
+      const answerText = answer.value.trim();
+      if (answerText) {
+        nextProgress.answers[lesson.slug] = answerText;
+      } else {
+        delete nextProgress.answers[lesson.slug];
+      }
+
+      window.localStorage.setItem(
+        progressStorageKey,
+        JSON.stringify(nextProgress),
+      );
+      saveStatus.textContent = answerText
+        ? "Completed. Your command is saved in Phrasebook."
+        : "Completed without an answer. You can practice it later in Phrasebook.";
+      continueButton.hidden = false;
+      completeButton.textContent = "Completed";
+    });
+  </script>
+</BaseLayout>

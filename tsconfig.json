@@ -1,0 +1,10 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": [
+    "dist",
+    "c3-astro-template",
+    "c3-astro-template-2",
+    "astro-reference"
+  ]
+}
