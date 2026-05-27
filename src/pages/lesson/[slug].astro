@@ -18,7 +18,11 @@ const nextLesson = lessons[currentIndex + 1];
 const continueHref = nextLesson ? `/lesson/${nextLesson.slug}` : "/phrasebook";
 ---
 
-<BaseLayout title={`${lesson.term} | Agent English`} currentPath="path">
+<BaseLayout
+  title={lesson.sourceTerm}
+  description={lesson.plainEnglish}
+  currentPath="path"
+>
   <main>
     <section class="hero">
       <div>

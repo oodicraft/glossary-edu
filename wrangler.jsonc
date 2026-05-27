@@ -6,6 +6,12 @@
   "assets": {
     "binding": "ASSETS",
   },
+  "routes": [
+    {
+      "pattern": "glossary.oodicraft.com",
+      "custom_domain": true,
+    },
+  ],
   "observability": {
     "enabled": true,
   },

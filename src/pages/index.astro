@@ -9,7 +9,11 @@ const lessonsByUnit = lessonUnits.map((unit) => ({
 }));
 ---
 
-<BaseLayout title="Agent English" currentPath="path">
+<BaseLayout
+  title="Vibe Coding Glossary"
+  description="A beginner-friendly glossary and lesson path for understanding vibe coding, AI coding agents, context, tools, and review."
+  currentPath="path"
+>
   <div class="progress-pill nav-progress" id="progress-pill" slot="topbar-extra">
     Completed 0 / {lessons.length} lessons
   </div>
@@ -17,7 +21,7 @@ const lessonsByUnit = lessonUnits.map((unit) => ({
   <main>
     <section class="hero">
       <div>
-        <h1>Direct AI coding agents in English.</h1>
+        <h1>Vibe Coding Glossary</h1>
       </div>
     </section>
 

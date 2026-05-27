@@ -3,10 +3,17 @@ import "../styles/global.css";
 
 type Props = {
   title: string;
+  description?: string;
   currentPath?: "path" | "phrasebook" | "glossary";
 };
 
-const { title, currentPath } = Astro.props;
+const siteName = "Vibe Coding Glossary";
+const siteUrl = "https://glossary.oodicraft.com";
+const defaultDescription =
+  "A beginner-friendly glossary and lesson path for understanding vibe coding, AI coding agents, context, tools, and review.";
+const { title, description = defaultDescription, currentPath } = Astro.props;
+const canonicalUrl = new URL(Astro.url.pathname, siteUrl).toString();
+const pageTitle = title === siteName ? siteName : `${title} | ${siteName}`;
 const nav = [
   { href: "/", label: "Lesson", key: "path" },
   { href: "/phrasebook", label: "Phrasebook", key: "phrasebook" },
@@ -20,14 +27,31 @@ const nav = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <meta name="generator" content={Astro.generator} />
-    <title>{title}</title>
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <script
+      defer
+      src="https://cloud.umami.is/script.js"
+      data-website-id="c1c5b5fe-ae35-439b-9851-6562dff5ceb7"
+    ></script>
   </head>
   <body>
     <div class="site-shell">
       <header class="topbar">
         <a class="brand" href="/">
-          <span class="brand-mark">AI</span>
-          <span>Agent English</span>
+          <span class="brand-mark">VG</span>
+          <span>Vibe Coding Glossary</span>
         </a>
         <div class="topbar-actions">
           <nav class="nav" aria-label="Primary navigation">
@@ -46,6 +70,13 @@ const nav = [
         </div>
       </header>
       <slot />
+      <footer class="site-footer">
+        <span>© Vibe Coding Glossary</span>
+        <a href="/privacy">Privacy Policy</a>
+        <a class="footer-button" href="mailto:oodicraft@gmail.com">
+          Email Feedback
+        </a>
+      </footer>
     </div>
   </body>
 </html>
