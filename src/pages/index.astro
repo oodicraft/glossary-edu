@@ -10,17 +10,14 @@ const lessonsByUnit = lessonUnits.map((unit) => ({
 ---
 
 <BaseLayout title="Agent English" currentPath="path">
+  <div class="progress-pill nav-progress" id="progress-pill" slot="topbar-extra">
+    Completed 0 / {lessons.length} lessons
+  </div>
+
   <main>
     <section class="hero">
       <div>
-        <p class="eyebrow">Vibe coding education MVP</p>
-        <h1>学会用英文准确指挥 AI coding agent。</h1>
-        <p class="lede">
-          Learn the concepts and commands for directing AI coding agents.
-        </p>
-      </div>
-      <div class="progress-pill" id="progress-pill">
-        Completed 0 / {lessons.length} lessons
+        <h1>Direct AI coding agents in English.</h1>
       </div>
     </section>
 
@@ -35,22 +32,25 @@ const lessonsByUnit = lessonUnits.map((unit) => ({
       lessonsByUnit.map(({ unit, lessons: unitLessons }) => (
         <section class="unit">
           <div class="unit-heading">
-            <h2>{unit.titleZh}</h2>
-            <span>{unit.titleEn}</span>
+            <h2>{unit.titleEn}</h2>
+            <span>{unit.titleZh}</span>
           </div>
           <div class="path">
-            {unitLessons.map((lesson) => {
-              const index = lessons.findIndex((item) => item.slug === lesson.slug) + 1;
+            {unitLessons.map((lesson, unitIndex) => {
+              const index =
+                lessons.findIndex((item) => item.slug === lesson.slug) + 1;
               return (
                 <a
                   class="lesson-node"
                   data-lesson-node
                   data-slug={lesson.slug}
                   href={`/lesson/${lesson.slug}`}
+                  style={`--step: ${unitIndex}; --offset: ${
+                    unitIndex % 2 === 0 ? 0 : 16
+                  }px;`}
                 >
                   <span class="node-index">{index}</span>
                   <h3>{lesson.term}</h3>
-                  <p>{lesson.plainEnglish}</p>
                 </a>
               );
             })}

@@ -8,7 +8,7 @@ type Props = {
 
 const { title, currentPath } = Astro.props;
 const nav = [
-  { href: "/", label: "Path", key: "path" },
+  { href: "/", label: "Lesson", key: "path" },
   { href: "/phrasebook", label: "Phrasebook", key: "phrasebook" },
   { href: "/glossary", label: "Glossary", key: "glossary" },
 ];
@@ -29,18 +29,21 @@ const nav = [
           <span class="brand-mark">AI</span>
           <span>Agent English</span>
         </a>
-        <nav class="nav" aria-label="Primary navigation">
-          {
-            nav.map((item) => (
-              <a
-                href={item.href}
-                aria-current={currentPath === item.key ? "page" : undefined}
-              >
-                {item.label}
-              </a>
-            ))
-          }
-        </nav>
+        <div class="topbar-actions">
+          <nav class="nav" aria-label="Primary navigation">
+            {
+              nav.map((item) => (
+                <a
+                  href={item.href}
+                  aria-current={currentPath === item.key ? "page" : undefined}
+                >
+                  {item.label}
+                </a>
+              ))
+            }
+          </nav>
+          <slot name="topbar-extra" />
+        </div>
       </header>
       <slot />
     </div>
